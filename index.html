@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Mock Test - Reproduction in Animals</title>
+
+<style>
+
+body{
+font-family: 'Segoe UI', sans-serif;
+background: linear-gradient(135deg,#667eea,#764ba2);
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+.container{
+background:white;
+padding:35px;
+width:600px;
+border-radius:18px;
+box-shadow:0 15px 35px rgba(0,0,0,0.25);
+text-align:center;
+}
+
+h1{
+margin-top:0;
+color:#333;
+}
+
+#progress{
+height:10px;
+background:#eee;
+border-radius:10px;
+margin-bottom:20px;
+overflow:hidden;
+}
+
+#progressBar{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#4facfe,#00f2fe);
+}
+
+#timer{
+display:inline-block;
+background:#ff4b5c;
+color:white;
+padding:8px 18px;
+border-radius:25px;
+font-weight:bold;
+margin-bottom:15px;
+}
+
+#question{
+font-size:20px;
+margin-bottom:20px;
+font-weight:600;
+color:#333;
+}
+
+#options button{
+display:block;
+width:100%;
+margin:10px 0;
+padding:12px;
+font-size:16px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#f3f6ff;
+transition:0.3s;
+}
+
+#options button:hover{
+background:#dfe7ff;
+transform:scale(1.02);
+}
+
+.selected{
+background:#4facfe !important;
+color:white;
+}
+
+#nextBtn{
+margin-top:15px;
+padding:12px 30px;
+font-size:16px;
+border:none;
+border-radius:25px;
+background:linear-gradient(90deg,#4facfe,#00f2fe);
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+#nextBtn:hover{
+transform:scale(1.05);
+}
+
+#result{
+font-size:24px;
+margin-top:20px;
+font-weight:bold;
+color:#333;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Mock Test</h1>
+
+<div id="progress">
+<div id="progressBar"></div>
+</div>
+
+<div id="timer">30 sec</div>
+
+<div id="question"></div>
+
+<div id="options">
+<button onclick="selectOption(0)"></button>
+<button onclick="selectOption(1)"></button>
+<button onclick="selectOption(2)"></button>
+<button onclick="selectOption(3)"></button>
+</div>
+
+<button id="nextBtn" onclick="nextQuestion()">Next</button>
+
+<p id="result"></p>
+
+</div>
+
+<script>
+
+let questions=[
+
+{question:"1. What is reproduction?",options:["Process of producing young ones","Process of breathing","Process of eating","Process of sleeping"],answer:0},
+
+{question:"2. Reproductive organs become active during:",options:["Childhood","Puberty","Old age","Birth"],answer:1},
+
+{question:"3. Fertilization means:",options:["Fusion of sperm and egg","Growth of embryo","Birth of baby","Cell division"],answer:0},
+
+{question:"4. Fertilization in humans occurs in:",options:["Ovary","Uterus","Oviduct","Kidney"],answer:2},
+
+{question:"5. Development of baby occurs in:",options:["Heart","Lungs","Uterus","Brain"],answer:2},
+
+{question:"6. Animals that give birth to young ones:",options:["Oviparous","Viviparous","Asexual","External"],answer:1},
+
+{question:"7. Animals that lay eggs are:",options:["Oviparous","Viviparous","Mammals","Internal"],answer:0},
+
+{question:"8. Fertilization in frogs is:",options:["Internal","External","In stomach","In lungs"],answer:1},
+
+{question:"9. Asexual reproduction occurs in:",options:["Human","Frog","Hydra","Cow"],answer:2},
+
+{question:"10. Budding occurs in:",options:["Hydra","Dog","Cat","Fish"],answer:0}
+
+];
+
+let current=0;
+let score=0;
+let selected=-1;
+
+let time=30;
+let timer;
+
+function loadQuestion(){
+
+document.getElementById("question").innerText=
+questions[current].question;
+
+let buttons=document.querySelectorAll("#options button");
+
+for(let i=0;i<4;i++){
+buttons[i].innerText=questions[current].options[i];
+buttons[i].classList.remove("selected");
+}
+
+selected=-1;
+
+time=30;
+
+updateProgress();
+
+}
+
+function updateProgress(){
+
+let percent=(current/questions.length)*100;
+
+document.getElementById("progressBar").style.width=percent+"%";
+
+}
+
+function selectOption(i){
+
+selected=i;
+
+let buttons=document.querySelectorAll("#options button");
+
+buttons.forEach(btn=>btn.classList.remove("selected"));
+
+buttons[i].classList.add("selected");
+
+}
+
+function finishTest(){
+
+clearInterval(timer);
+
+document.getElementById("timer").style.display="none";
+
+document.getElementById("question").innerText="Test Finished";
+
+document.getElementById("options").style.display="none";
+
+document.getElementById("nextBtn").style.display="none";
+
+document.getElementById("progressBar").style.width="100%";
+
+let message="";
+
+if(score>=9){
+message="🌟 Excellent Work!";
+}
+else if(score>=7){
+message="👍 Very Good!";
+}
+else if(score>=5){
+message="🙂 Good Job!";
+}
+else if(score>=3){
+message="⚠ You need more practice.";
+}
+else{
+message="📚 Study the chapter again.";
+}
+
+document.getElementById("result").innerHTML=
+"Your Score: "+score+" / "+questions.length+"<br><br>"+message;
+
+}
+
+function nextQuestion(){
+
+if(selected===questions[current].answer){
+score++;
+}
+
+current++;
+
+if(current>=questions.length){
+finishTest();
+return;
+}
+
+loadQuestion();
+
+}
+
+function startTimer(){
+
+timer=setInterval(function(){
+
+time--;
+
+document.getElementById("timer").innerText=time+" sec";
+
+if(time<=0){
+nextQuestion();
+}
+
+},1000);
+
+}
+
+loadQuestion();
+startTimer();
+
+</script>
+
+</body>
+</html>
